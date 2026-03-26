@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+  :root {
+    --saffron:#FF6B00;--turmeric:#F5C518;--deep-red:#C0392B;
+    --ink:#080808;--concrete:#0F0F0F;--wall:#141414;--wall-light:#1C1C1C;
+    --chalk:#F0EAD6;--muted:#777788;--green:#2ECC71;--blue:#00D4FF;
+    --card-border:#2A2A2A;--input-bg:#1A1A1A;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--ink);color:var(--chalk);font-family:'DM Sans',sans-serif;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.008) 2px,rgba(255,255,255,0.008) 4px);pointer-events:none;z-index:0}
+
+  /* SIDEBAR */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--concrete);border-right:2px solid var(--blue);display:flex;flex-direction:column;z-index:100;overflow:hidden}
+  .sidebar::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.02) 0px,rgba(255,255,255,0.02) 1px,transparent 1px,transparent 36px),repeating-linear-gradient(90deg,rgba(255,255,255,0.015) 0px,rgba(255,255,255,0.015) 1px,transparent 1px,transparent 60px)}
+  .sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(0,212,255,0.15);position:relative;z-index:1}
+  .logo-text{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:3px;text-decoration:none;display:block}
+  .logo-local{color:var(--chalk);text-shadow:2px 2px 0 var(--deep-red)}
+  .logo-gems{color:var(--saffron);text-shadow:2px 2px 0 rgba(245,197,24,0.4)}
+  .logo-sub{font-family:'Permanent Marker',cursive;font-size:0.55rem;color:var(--blue);letter-spacing:1px;margin-top:2px;display:block}
+
+  .sidebar-profile{padding:16px 20px;border-bottom:1px solid rgba(0,212,255,0.1);display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+  .sp-img{width:44px;height:44px;flex-shrink:0;clip-path:polygon(12% 0%,100% 0%,88% 100%,0% 100%);background:linear-gradient(135deg,var(--blue),var(--saffron));display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+  .sp-info{flex:1;min-width:0}
+  .sp-name{font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-role{font-size:0.7rem;color:var(--blue);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase}
+  .sp-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(46,204,113,0.6);animation:pulse 2s infinite;flex-shrink:0}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+  .sidebar-nav{flex:1;padding:16px 0;position:relative;z-index:1}
+  .nav-label{font-family:'Barlow Condensed',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:8px 20px 4px;opacity:0.6}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;text-decoration:none;color:var(--muted);transition:all 0.2s;font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;position:relative}
+  .nav-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:var(--blue);transition:width 0.2s}
+  .nav-item:hover{color:var(--chalk);background:rgba(0,212,255,0.06)}
+  .nav-item:hover::before,.nav-item.active::before{width:3px}
+  .nav-item.active{color:var(--chalk);background:rgba(0,212,255,0.08)}
+  .nav-icon{font-size:1rem;width:20px;text-align:center}
+  .nav-badge{margin-left:auto;background:var(--saffron);color:var(--ink);font-size:0.6rem;font-weight:900;padding:2px 7px;border-radius:20px;font-family:'Barlow Condensed',sans-serif}
+
+  .sidebar-footer{padding:16px 20px;border-top:1px solid rgba(0,212,255,0.1);position:relative;z-index:1}
+  .logout-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:rgba(192,57,43,0.1);border:1px solid rgba(192,57,43,0.25);color:#ff6b6b;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all 0.2s;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%)}
+  .logout-btn:hover{background:rgba(192,57,43,0.25)}
+
+  /* MAIN */
+  .main{margin-left:240px;padding:30px 36px;position:relative;z-index:1}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+  .page-title{font-family:'Bebas Neue',cursive;font-size:clamp(2rem,3vw,2.8rem);letter-spacing:3px;text-shadow:3px 3px 0 rgba(0,0,0,0.6)}
+  .page-title span{color:var(--blue)}
+  .browse-btn{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--blue),var(--saffron));color:var(--ink);padding:9px 20px;text-decoration:none;font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:2px;transition:all 0.2s;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);border:none;cursor:pointer}
+  .browse-btn:hover{transform:translateY(-2px)}
+
+  /* MESSAGES */
+  .msg{padding:10px 16px;margin-bottom:18px;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:600;letter-spacing:0.5px}
+  .msg-success{background:rgba(46,204,113,0.1);border-left:3px solid var(--green);color:var(--green)}
+  .msg-error{background:rgba(192,57,43,0.1);border-left:3px solid var(--deep-red);color:#ff6b6b}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+  .stat-card{background:var(--wall);border:1px solid var(--card-border);border-top:3px solid var(--blue);padding:16px 18px;animation:fadeUp 0.5s ease both}
+  .stat-card:nth-child(2){border-top-color:var(--saffron);animation-delay:0.07s}
+  .stat-card:nth-child(3){border-top-color:var(--green);animation-delay:0.14s}
+  .stat-card:nth-child(4){border-top-color:var(--turmeric);animation-delay:0.21s}
+  .stat-label{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .stat-num{font-family:'Bebas Neue',cursive;font-size:2.2rem;letter-spacing:2px;line-height:1;color:var(--blue);text-shadow:3px 3px 0 rgba(0,80,120,0.3)}
+  .stat-card:nth-child(2) .stat-num{color:var(--saffron)}
+  .stat-card:nth-child(3) .stat-num{color:var(--green)}
+  .stat-card:nth-child(4) .stat-num{color:var(--turmeric)}
+  .stat-sub{font-size:0.7rem;color:var(--muted);margin-top:3px}
+
+  /* SECTION CARD */
+  .section-card{background:var(--wall);border:1px solid var(--card-border);position:relative;overflow:hidden;animation:fadeUp 0.5s 0.1s ease both;margin-bottom:20px}
+  .section-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--blue),transparent);opacity:0.4}
+  .section-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(0,212,255,0.08)}
+  .section-title{font-family:'Bebas Neue',cursive;font-size:1.05rem;letter-spacing:2px}
+  .section-title span{color:var(--blue)}
+
+  /* BOOKING TABLE */
+  .booking-table{width:100%;border-collapse:collapse}
+  .booking-table th{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:9px 18px;text-align:left;border-bottom:1px solid var(--card-border);background:rgba(255,255,255,0.01)}
+  .booking-table td{padding:12px 18px;font-size:0.82rem;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:middle}
+  .booking-table tr:last-child td{border-bottom:none}
+  .booking-table tr:hover td{background:rgba(0,212,255,0.02)}
+  .td-name{font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;color:var(--chalk)}
+  .td-skill{font-size:0.72rem;color:var(--saffron);font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px}
+  .td-muted{color:var(--muted);font-size:0.76rem}
+  .td-price{font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:1px;color:var(--green)}
+
+  .status-badge{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;display:inline-block;clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%)}
+  .status-pending{background:rgba(245,197,24,0.15);color:var(--turmeric)}
+  .status-confirmed{background:rgba(0,212,255,0.12);color:var(--blue)}
+  .status-completed{background:rgba(46,204,113,0.12);color:var(--green)}
+  .status-cancelled{background:rgba(192,57,43,0.12);color:#ff6b6b}
+
+  /* ACTION BUTTONS */
+  .action-form{display:inline}
+  .cancel-btn{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;background:rgba(192,57,43,0.1);border:1px solid rgba(192,57,43,0.3);color:#ff6b6b;cursor:pointer;transition:all 0.2s;clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%)}
+  .cancel-btn:hover{background:rgba(192,57,43,0.25)}
+
+  /* REVIEW MODAL */
+  .review-btn{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;background:rgba(245,197,24,0.1);border:1px solid rgba(245,197,24,0.3);color:var(--turmeric);cursor:pointer;transition:all 0.2s;clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%)}
+  .review-btn:hover{background:rgba(245,197,24,0.2)}
+  .reviewed-tag{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;color:var(--green);opacity:0.7}
+
+  /* Modal overlay */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:center;justify-content:center}
+  .modal-overlay.show{display:flex}
+  .modal{background:var(--wall);border:1px solid var(--card-border);padding:28px;width:100%;max-width:440px;position:relative;animation:fadeUp 0.3s ease}
+  .modal::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--turmeric),transparent)}
+  .modal-title{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:2px;margin-bottom:4px}
+  .modal-title span{color:var(--turmeric)}
+  .modal-sub{font-size:0.8rem;color:var(--muted);margin-bottom:20px;border-left:2px solid var(--turmeric);padding-left:8px}
+  .modal-label{font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+  .star-row{display:flex;gap:8px;margin-bottom:16px}
+  .star-btn{background:none;border:none;font-size:1.6rem;cursor:pointer;color:var(--card-border);transition:color 0.15s;padding:0}
+  .star-btn.active{color:var(--turmeric)}
+  .modal-textarea{width:100%;background:var(--input-bg);border:1px solid var(--card-border);border-bottom:2px solid var(--card-border);padding:10px 14px;color:var(--chalk);font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;resize:vertical;min-height:80px;margin-bottom:16px;transition:border-color 0.2s}
+  .modal-textarea:focus{border-color:var(--turmeric)}
+  .modal-textarea::placeholder{color:#444455}
+  .modal-btns{display:flex;gap:10px}
+  .modal-submit{flex:1;padding:11px;background:linear-gradient(135deg,var(--turmeric),var(--saffron));color:var(--ink);border:none;font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:2px;cursor:pointer;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);transition:transform 0.15s}
+  .modal-submit:hover{transform:translateY(-1px)}
+  .modal-cancel{padding:11px 20px;background:transparent;border:1px solid var(--card-border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+  .modal-cancel:hover{border-color:rgba(255,107,0,0.4);color:var(--chalk)}
+
+  /* Empty state */
+  .empty-state{padding:40px 20px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .empty-icon{font-size:2.5rem;margin-bottom:10px;opacity:0.3;display:block}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:1000px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:768px){.sidebar{display:none}.main{margin-left:0;padding:20px 16px}.stats-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<!-- REVIEW MODAL -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-title">LEAVE A <span>REVIEW</span></div>
+    <p class="modal-sub" id="modalTalentName">Rate your experience</p>
+    <form method="POST" action="{% url 'client_dashboard' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="review">
+      <input type="hidden" name="booking_id" id="modalBookingId">
+      <input type="hidden" name="rating" id="ratingInput" value="5">
+
+      <label class="modal-label">Your Rating</label>
+      <div class="star-row" id="starRow">
+        <button type="button" class="star-btn active" onclick="setRating(1)">★</button>
+        <button type="button" class="star-btn active" onclick="setRating(2)">★</button>
+        <button type="button" class="star-btn active" onclick="setRating(3)">★</button>
+        <button type="button" class="star-btn active" onclick="setRating(4)">★</button>
+        <button type="button" class="star-btn active" onclick="setRating(5)">★</button>
+      </div>
+
+      <label class="modal-label">Your Review</label>
+      <textarea name="review_text" class="modal-textarea" placeholder="Share your experience with this talent..."></textarea>
+
+      <div class="modal-btns">
+        <button type="submit" class="modal-submit">✦ Submit Review</button>
+        <button type="button" class="modal-cancel" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <a href="{% url 'home' %}" class="logo-text">
+      <span class="logo-local">LOCAL</span><span class="logo-gems">GEMS</span>
+    </a>
+    <span class="logo-sub">// Client Dashboard</span>
+  </div>
+
+  <div class="sidebar-profile">
+    <div class="sp-img">👤</div>
+    <div class="sp-info">
+      <div class="sp-name">{{ request.user.firstname }} {{ request.user.lastname }}</div>
+      <div class="sp-role">Client</div>
+    </div>
+    <div class="sp-dot"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">// Main</div>
+    <a href="{% url 'client_dashboard' %}" class="nav-item active"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="{% url 'home' %}" class="nav-item"><span class="nav-icon">🔍</span> Browse Talents</a>
+
+    <div class="nav-label">// Bookings</div>
+    <a href="#bookings" class="nav-item">
+      <span class="nav-icon">📅</span> My Bookings
+      {% if pending_count > 0 %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}" class="logout-btn"><span>🚪</span> Log Out</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <div class="topbar">
+    <div class="page-title">MY <span>BOOKINGS</span></div>
+    <a href="{% url 'home' %}" class="browse-btn">🔍 Browse Talents</a>
+  </div>
+
+  <!-- Messages -->
+  {% for message in messages %}
+    {% if message.tags == 'success' %}
+      <div class="msg msg-success">✔ {{ message }}</div>
+    {% else %}
+      <div class="msg msg-error">⚠ {{ message }}</div>
+    {% endif %}
+  {% endfor %}
+
+  <!-- Stat Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Bookings</div>
+      <div class="stat-num">{{ total_bookings }}</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending</div>
+      <div class="stat-num">{{ pending_count }}</div>
+      <div class="stat-sub">Awaiting confirmation</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completed</div>
+      <div class="stat-num">{{ completed_count }}</div>
+      <div class="stat-sub">Successfully done</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-num">₹{{ total_spent }}</div>
+      <div class="stat-sub">Confirmed bookings</div>
+    </div>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="section-card" id="bookings">
+    <div class="section-head">
+      <div class="section-title">MY <span>BOOKINGS</span></div>
+    </div>
+
+    {% if my_bookings %}
+    <table class="booking-table">
+      <thead>
+        <tr>
+          <th>Talent</th>
+          <th>Skill</th>
+          <th>Event Date</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for booking in my_bookings %}
+        <tr>
+          <td><span class="td-name">{{ booking.talent.name }}</span></td>
+          <td><span class="td-skill">{{ booking.talent.skill_type|default:"—" }}</span></td>
+          <td><span class="td-muted">{{ booking.event_date|date:"d M Y" }}</span></td>
+          <td><span class="td-price">₹{{ booking.price }}</span></td>
+          <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+          <td>
+            {% if booking.status == 'pending' %}
+              <form method="POST" action="{% url 'client_dashboard' %}" class="action-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel">
+                <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                <button type="submit" class="cancel-btn"
+                  onclick="return confirm('Cancel this booking?')">✕ Cancel</button>
+              </form>
+            {% elif booking.status == 'completed' %}
+              {% if booking.talent.id in reviewed_talent_ids %}
+                <span class="reviewed-tag">✓ Reviewed</span>
+              {% else %}
+                <button class="review-btn"
+                  onclick="openModal('{{ booking.id }}', '{{ booking.talent.name }}')">
+                  ★ Review
+                </button>
+              {% endif %}
+            {% else %}
+              <span class="td-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">📅</span>
+      No bookings yet — <a href="{% url 'home' %}" style="color:var(--blue);text-decoration:none">browse talents →</a>
+    </div>
+    {% endif %}
+  </div>
+
+</main>
+
+<script>
+  function openModal(bookingId, talentName) {
+    document.getElementById('modalBookingId').value = bookingId;
+    document.getElementById('modalTalentName').textContent = 'Rating your experience with ' + talentName;
+    document.getElementById('reviewModal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('reviewModal').classList.remove('show');
+  }
+
+  function setRating(val) {
+    document.getElementById('ratingInput').value = val;
+    document.querySelectorAll('.star-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i < val);
+    });
+  }
+
+  // Close modal on overlay click
+  document.getElementById('reviewModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+
+{% endblock %}

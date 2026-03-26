@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+  :root{--saffron:#FF6B00;--turmeric:#F5C518;--deep-red:#C0392B;--ink:#080808;--wall:#141414;--wall-light:#1C1C1C;--chalk:#F0EAD6;--muted:#777788;--green:#2ECC71;--blue:#00D4FF;--card-border:#2A2A2A;--input-bg:#1A1A1A}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--ink);color:var(--chalk);font-family:'DM Sans',sans-serif;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.008) 2px,rgba(255,255,255,0.008) 4px);pointer-events:none;z-index:0}
+
+  .top-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 5%;background:rgba(8,8,8,0.95);backdrop-filter:blur(16px);border-bottom:2px solid var(--saffron)}
+  .nav-logo{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:3px;text-decoration:none}
+  .nav-logo-local{color:var(--chalk);text-shadow:2px 2px 0 var(--deep-red)}
+  .nav-logo-gems{color:var(--saffron)}
+  .back-btn{color:var(--muted);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s}
+  .back-btn:hover{color:var(--chalk)}
+
+  .page-wrap{max-width:900px;margin:0 auto;padding:40px 5%;display:grid;grid-template-columns:1fr 300px;gap:28px;position:relative;z-index:1}
+
+  /* FORM CARD */
+  .form-card{background:var(--wall);border:1px solid var(--card-border);padding:30px;position:relative;overflow:hidden;animation:fadeUp 0.5s ease both}
+  .form-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--saffron),transparent);opacity:0.5}
+
+  .form-eyebrow{font-family:'Permanent Marker',cursive;font-size:0.85rem;color:var(--saffron);margin-bottom:6px;letter-spacing:1px}
+  .form-eyebrow::before{content:'// ';opacity:0.5}
+  .form-title{font-family:'Bebas Neue',cursive;font-size:2.4rem;letter-spacing:3px;line-height:0.95;margin-bottom:6px;text-shadow:3px 3px 0 rgba(0,0,0,0.5)}
+  .form-title span{color:var(--saffron);-webkit-text-stroke:1px var(--deep-red)}
+  .form-sub{font-size:0.82rem;color:var(--muted);margin-bottom:24px;border-left:2px solid var(--saffron);padding-left:10px;line-height:1.6}
+
+  .error-msg{background:rgba(192,57,43,0.1);border-left:3px solid var(--deep-red);color:#ff6b6b;padding:10px 14px;margin-bottom:16px;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:600}
+
+  .form-group{margin-bottom:16px}
+  .field-label{font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+  .form-input,.form-textarea{width:100%;background:var(--input-bg);border:1px solid var(--card-border);border-bottom:2px solid var(--card-border);padding:11px 14px;color:var(--chalk);font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s,background 0.2s;clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+  .form-textarea{resize:vertical;min-height:90px;clip-path:none}
+  .form-input:focus,.form-textarea:focus{border-color:var(--saffron);border-bottom-color:var(--saffron);background:#1f1f1f}
+  .form-input::placeholder,.form-textarea::placeholder{color:#444455}
+
+  .price-wrap{position:relative}
+  .price-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--saffron);font-family:'Bebas Neue',cursive;font-size:1rem;pointer-events:none}
+  .price-input{padding-left:28px !important}
+
+  .divider{display:flex;align-items:center;gap:10px;margin:20px 0}
+  .div-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,107,0,0.2),transparent)}
+  .div-sym{font-family:'Permanent Marker',cursive;font-size:0.7rem;color:var(--saffron);opacity:0.5}
+
+  .btn-row{display:flex;gap:12px;margin-top:24px}
+  .submit-btn{flex:1;padding:13px;border:none;background:linear-gradient(135deg,var(--saffron),var(--deep-red));color:white;font-family:'Bebas Neue',cursive;font-size:1.2rem;letter-spacing:3px;cursor:pointer;box-shadow:4px 4px 0 rgba(192,57,43,0.4),0 8px 24px rgba(255,107,0,0.2);clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:transform 0.15s,box-shadow 0.15s;position:relative;overflow:hidden}
+  .submit-btn::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,0.04) 4px,rgba(255,255,255,0.04) 8px)}
+  .submit-btn:hover{transform:translateY(-2px);box-shadow:6px 6px 0 rgba(192,57,43,0.4),0 12px 32px rgba(255,107,0,0.35)}
+  .cancel-link{padding:13px 22px;background:transparent;border:1px solid var(--card-border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;transition:all 0.2s;clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%);display:flex;align-items:center}
+  .cancel-link:hover{border-color:rgba(255,107,0,0.4);color:var(--chalk)}
+
+  /* TALENT SUMMARY CARD */
+  .talent-summary{background:var(--wall);border:1px solid var(--card-border);padding:20px;position:sticky;top:80px;animation:fadeUp 0.5s 0.1s ease both}
+  .talent-summary::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--turmeric),transparent);opacity:0.5}
+  .ts-img{width:100%;height:140px;background:linear-gradient(135deg,rgba(255,107,0,0.2),rgba(192,57,43,0.15));display:flex;align-items:center;justify-content:center;font-size:4rem;margin-bottom:14px;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%)}
+  .ts-img img{width:100%;height:100%;object-fit:cover}
+  .ts-name{font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:2px;margin-bottom:2px}
+  .ts-skill{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--saffron);margin-bottom:12px}
+  .ts-row{display:flex;align-items:center;gap:7px;font-size:0.78rem;color:var(--muted);margin-bottom:6px}
+  .ts-divider{height:1px;background:rgba(255,107,0,0.1);margin:12px 0}
+  .ts-note{font-size:0.72rem;color:var(--muted);font-style:italic;line-height:1.5}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:768px){.page-wrap{grid-template-columns:1fr}.talent-summary{position:static}}
+</style>
+
+<nav class="top-nav">
+  <a href="{% url 'home' %}" class="nav-logo">
+    <span class="nav-logo-local">LOCAL</span><span class="nav-logo-gems">GEMS</span>
+  </a>
+  <div style="display:flex;gap:14px">
+    <a href="{% url 'talent_detail' talent.id %}" class="back-btn">← Back to Profile</a>
+    <a href="{% url 'home' %}" class="back-btn">Home</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- BOOKING FORM -->
+  <div class="form-card">
+    <div class="form-eyebrow">new.booking</div>
+    <div class="form-title">BOOK <span>{{ talent.name }}</span></div>
+    <p class="form-sub">Fill in the details below and send your booking request. The talent will confirm shortly.</p>
+
+    {% for message in messages %}
+      <div class="error-msg">⚠ {{ message }}</div>
+    {% endfor %}
+
+    <form method="POST" action="{% url 'book_talent' talent.id %}">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="field-label">Event Date & Time</label>
+        <input type="datetime-local" name="event_date" class="form-input" required>
+      </div>
+
+      <div class="divider"><div class="div-line"></div><span class="div-sym">// details //</span><div class="div-line"></div></div>
+
+      <div class="form-group">
+        <label class="field-label">Note to Talent</label>
+        <textarea name="note" class="form-textarea"
+          placeholder="Describe your event — venue, occasion, special requirements..."></textarea>
+      </div>
+
+      <div style="background:rgba(46,204,113,0.06);border:1px solid rgba(46,204,113,0.2);padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)">Booking Price</span>
+        <span style="font-family:'Bebas Neue',cursive;font-size:1.6rem;color:var(--green);letter-spacing:2px">₹{{ talent.price_per_booking }}</span>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="submit-btn">✦ Proceed to Payment</button>
+        <a href="{% url 'talent_detail' talent.id %}" class="cancel-link">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- TALENT SUMMARY -->
+  <div class="talent-summary">
+    <div class="ts-img">
+      {% if talent.talentimage %}
+        <img src="{{ talent.talentimage.url }}" alt="{{ talent.name }}">
+      {% else %}
+        🎭
+      {% endif %}
+    </div>
+    <div class="ts-name">{{ talent.name }}</div>
+    <div class="ts-skill">{{ talent.skill_type|default:"Talent" }}</div>
+    <div class="ts-row">📍 {{ talent.location|default:"—" }}</div>
+    <div class="ts-row">📅 {{ talent.availability|default:"—" }}</div>
+    <div class="ts-row">⭐ {{ talent.rating|floatformat:1 }} rated</div>
+    {% if talent.is_verified %}
+      <div class="ts-row" style="color:var(--green)">✓ Verified Talent</div>
+    {% endif %}
+    <div class="ts-divider"></div>
+    <div class="ts-note">Your booking will be sent as a request. The talent needs to confirm before it is finalised.</div>
+  </div>
+
+</div>
+{% endblock %}

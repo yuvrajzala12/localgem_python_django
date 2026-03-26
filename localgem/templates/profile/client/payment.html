@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+  :root{--saffron:#FF6B00;--turmeric:#F5C518;--deep-red:#C0392B;--ink:#080808;--wall:#141414;--wall-light:#1C1C1C;--chalk:#F0EAD6;--muted:#777788;--green:#2ECC71;--card-border:#2A2A2A;--input-bg:#1A1A1A}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--ink);color:var(--chalk);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 5%}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.008) 2px,rgba(255,255,255,0.008) 4px);pointer-events:none}
+
+  .wrap{max-width:520px;width:100%;animation:fadeUp 0.5s ease both}
+
+  .logo{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:3px;text-decoration:none;display:block;text-align:center;margin-bottom:24px}
+  .logo-local{color:var(--chalk);text-shadow:2px 2px 0 var(--deep-red)}
+  .logo-gems{color:var(--saffron)}
+
+  .card{background:var(--wall);border:1px solid var(--card-border);padding:30px;position:relative;overflow:hidden;margin-bottom:16px}
+  .card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--saffron),transparent);opacity:0.5}
+
+  .eyebrow{font-family:'Permanent Marker',cursive;font-size:0.85rem;color:var(--saffron);margin-bottom:6px}
+  .eyebrow::before{content:'// ';opacity:0.5}
+  .title{font-family:'Bebas Neue',cursive;font-size:2.2rem;letter-spacing:3px;line-height:0.95;margin-bottom:6px;text-shadow:3px 3px 0 rgba(0,0,0,0.5)}
+  .title span{color:var(--saffron)}
+  .sub{font-size:0.82rem;color:var(--muted);margin-bottom:24px;border-left:2px solid var(--saffron);padding-left:10px;line-height:1.6}
+
+  /* Order summary */
+  .summary{background:var(--wall-light);border:1px solid var(--card-border);padding:18px;margin-bottom:20px}
+  .summary-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+  .summary-row:last-child{border-bottom:none}
+  .s-key{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .s-val{font-size:0.85rem;color:var(--chalk)}
+  .s-price{font-family:'Bebas Neue',cursive;font-size:1.6rem;letter-spacing:2px;color:var(--green)}
+
+  /* Pay button */
+  .pay-btn{width:100%;padding:15px;border:none;background:linear-gradient(135deg,var(--green),#1a8a4a);color:white;font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:3px;cursor:pointer;box-shadow:4px 4px 0 rgba(0,100,50,0.4),0 8px 24px rgba(46,204,113,0.25);clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:transform 0.15s;position:relative;overflow:hidden}
+  .pay-btn::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,0.04) 4px,rgba(255,255,255,0.04) 8px)}
+  .pay-btn:hover{transform:translateY(-2px)}
+  .pay-btn:disabled{background:var(--card-border);color:var(--muted);cursor:not-allowed;box-shadow:none;transform:none}
+
+  .secure-note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.72rem;color:var(--muted);opacity:0.6;margin-top:12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase}
+
+  .back-link{display:block;text-align:center;margin-top:14px;font-size:0.82rem;color:var(--muted)}
+  .back-link a{color:var(--saffron);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+
+  /* Loading state */
+  .loading{display:none;text-align:center;padding:20px}
+  .loading-text{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);animation:blink 1s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div class="wrap">
+  <a href="{% url 'home' %}" class="logo">
+    <span class="logo-local">LOCAL</span><span class="logo-gems">GEMS</span>
+  </a>
+
+  <div class="card">
+    <div class="eyebrow">payment.checkout</div>
+    <div class="title">COMPLETE <span>PAYMENT</span></div>
+    <p class="sub">Review your booking details and pay securely via Razorpay.</p>
+
+    <!-- Order Summary -->
+    <div class="summary">
+      <div class="summary-row">
+        <span class="s-key">Talent</span>
+        <span class="s-val">{{ talent.name }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-key">Skill</span>
+        <span class="s-val">{{ talent.skill_type }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-key">Event Date</span>
+        <span class="s-val">{{ booking.event_date|date:"d M Y, h:i A" }}</span>
+      </div>
+      {% if booking.note %}
+      <div class="summary-row">
+        <span class="s-key">Note</span>
+        <span class="s-val" style="font-style:italic;color:var(--muted)">{{ booking.note }}</span>
+      </div>
+      {% endif %}
+      <div class="summary-row" style="margin-top:8px">
+        <span class="s-key">Total Amount</span>
+        <span class="s-price">₹{{ amount_display }}</span>
+      </div>
+    </div>
+
+    <div class="loading" id="loadingDiv">
+      <div class="loading-text">Processing payment...</div>
+    </div>
+
+    <button class="pay-btn" id="payBtn" onclick="openRazorpay()">
+      💳 &nbsp; PAY ₹{{ amount_display }} NOW
+    </button>
+
+    <div class="secure-note">🔒 &nbsp; Secured by Razorpay — UPI, Cards, Net Banking accepted</div>
+  </div>
+
+  <div class="back-link">
+    <a href="{% url 'talent_detail' talent.id %}">← Back to Profile</a>
+  </div>
+</div>
+
+<!-- Razorpay Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  function openRazorpay() {
+    const btn = document.getElementById('payBtn');
+    btn.disabled = true;
+    document.getElementById('loadingDiv').style.display = 'block';
+
+    var options = {
+      key:         '{{ razorpay_key }}',
+      amount:      {{ amount }},
+      currency:    'INR',
+      name:        'LocalGems',
+      description: 'Booking: {{ talent.name }}',
+      order_id:    '{{ razorpay_order.id }}',
+      prefill: {
+        name:  '{{ client_name }}',
+        email: '{{ client_email }}',
+      },
+      theme: {
+        color: '#FF6B00'
+      },
+      handler: function(response) {
+        // Payment successful — verify on server
+        fetch('{% url "payment_verify" %}', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            razorpay_order_id:   response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature:  response.razorpay_signature,
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            window.location.href = '/profile_manager/booking/' + data.booking_id + '/done/';
+          } else {
+            alert('Payment verification failed. Please contact support.');
+            btn.disabled = false;
+            document.getElementById('loadingDiv').style.display = 'none';
+          }
+        })
+        .catch(() => {
+          alert('Something went wrong. Please try again.');
+          btn.disabled = false;
+          document.getElementById('loadingDiv').style.display = 'none';
+        });
+      },
+      modal: {
+        ondismiss: function() {
+          btn.disabled = false;
+          document.getElementById('loadingDiv').style.display = 'none';
+        }
+      }
+    };
+
+    var rzp = new Razorpay(options);
+    rzp.open();
+  }
+</script>
+
+{% endblock %}

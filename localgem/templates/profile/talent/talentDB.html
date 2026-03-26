@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+  :root {
+    --saffron:#FF6B00;--saffron-light:#FF9A3C;--turmeric:#F5C518;--deep-red:#C0392B;
+    --ink:#080808;--concrete:#0F0F0F;--wall:#141414;--wall-light:#1C1C1C;
+    --chalk:#F0EAD6;--muted:#777788;--green:#2ECC71;--blue:#00D4FF;
+    --card-border:#2A2A2A;--input-bg:#1A1A1A;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+
+  .db-wrap { display:flex; min-height:100vh; background:var(--ink); color:var(--chalk); font-family:'DM Sans',sans-serif; }
+
+  /* SIDEBAR */
+  .sidebar{width:240px;flex-shrink:0;background:var(--concrete);border-right:2px solid var(--saffron);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+  .sidebar::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.02) 0px,rgba(255,255,255,0.02) 1px,transparent 1px,transparent 36px),repeating-linear-gradient(90deg,rgba(255,255,255,0.015) 0px,rgba(255,255,255,0.015) 1px,transparent 1px,transparent 60px)}
+  .sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,107,0,0.15);position:relative;z-index:1}
+  .logo-text{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:3px;text-decoration:none;display:block}
+  .logo-local{color:var(--chalk);text-shadow:2px 2px 0 var(--deep-red)}
+  .logo-gems{color:var(--saffron);text-shadow:2px 2px 0 rgba(245,197,24,0.4)}
+  .logo-sub{font-family:'Permanent Marker',cursive;font-size:0.55rem;color:var(--turmeric);letter-spacing:1px;margin-top:2px;display:block}
+  .sidebar-profile{padding:16px 20px;border-bottom:1px solid rgba(255,107,0,0.1);display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+  .sp-img{width:44px;height:44px;flex-shrink:0;clip-path:polygon(12% 0%,100% 0%,88% 100%,0% 100%);background:linear-gradient(135deg,var(--saffron),var(--deep-red));display:flex;align-items:center;justify-content:center;font-size:1.3rem;overflow:hidden}
+  .sp-img img{width:100%;height:100%;object-fit:cover}
+  .sp-info{flex:1;min-width:0}
+  .sp-name{font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-role{font-size:0.7rem;color:var(--saffron);font-weight:500;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase}
+  .sp-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(46,204,113,0.6);animation:pulse 2s infinite;flex-shrink:0}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+  .sidebar-nav{flex:1;padding:16px 0;position:relative;z-index:1;overflow-y:auto}
+  .nav-label{font-family:'Barlow Condensed',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:8px 20px 4px;opacity:0.6}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;text-decoration:none;color:var(--muted);transition:all 0.2s;font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;position:relative}
+  .nav-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:var(--saffron);transition:width 0.2s}
+  .nav-item:hover{color:var(--chalk);background:rgba(255,107,0,0.06)}
+  .nav-item:hover::before,.nav-item.active::before{width:3px}
+  .nav-item.active{color:var(--chalk);background:rgba(255,107,0,0.1)}
+  .nav-icon{font-size:1rem;width:20px;text-align:center}
+  .nav-badge{margin-left:auto;background:var(--saffron);color:var(--ink);font-size:0.6rem;font-weight:900;padding:2px 7px;border-radius:20px;font-family:'Barlow Condensed',sans-serif}
+  .sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,107,0,0.1);position:relative;z-index:1}
+  .logout-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:rgba(192,57,43,0.1);border:1px solid rgba(192,57,43,0.25);color:#ff6b6b;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all 0.2s;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%)}
+  .logout-btn:hover{background:rgba(192,57,43,0.25)}
+
+  /* MAIN */
+  .db-main{flex:1;padding:30px 36px;position:relative;overflow-x:hidden}
+  .db-main::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.008) 2px,rgba(255,255,255,0.008) 4px);pointer-events:none;z-index:0}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;position:relative;z-index:1}
+  .page-title{font-family:'Bebas Neue',cursive;font-size:clamp(2rem,3vw,2.8rem);letter-spacing:3px;text-shadow:3px 3px 0 rgba(0,0,0,0.6)}
+  .page-title span{color:var(--saffron);-webkit-text-stroke:1px var(--deep-red)}
+  .topbar-right{display:flex;align-items:center;gap:12px}
+  .avail-pill{display:flex;align-items:center;gap:8px;background:var(--wall-light);border:1px solid var(--card-border);padding:8px 14px;font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%)}
+  .avail-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(46,204,113,0.6)}
+  .edit-btn{display:flex;align-items:center;gap:8px;background:transparent;border:2px solid var(--saffron);color:var(--saffron);padding:8px 18px;text-decoration:none;font-family:'Bebas Neue',cursive;font-size:0.95rem;letter-spacing:2px;transition:all 0.2s;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%)}
+  .edit-btn:hover{background:var(--saffron);color:var(--ink)}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;position:relative;z-index:1}
+  .stat-card{background:var(--wall);border:1px solid var(--card-border);border-top:3px solid var(--saffron);padding:18px 20px;animation:fadeUp 0.5s ease both}
+  .stat-card:nth-child(2){border-top-color:var(--turmeric);animation-delay:0.08s}
+  .stat-card:nth-child(3){border-top-color:var(--green);animation-delay:0.16s}
+  .stat-card:nth-child(4){border-top-color:var(--blue);animation-delay:0.24s}
+  .stat-label{font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .stat-num{font-family:'Bebas Neue',cursive;font-size:2.6rem;letter-spacing:2px;line-height:1;color:var(--saffron);text-shadow:3px 3px 0 rgba(192,57,43,0.3)}
+  .stat-card:nth-child(2) .stat-num{color:var(--turmeric)}
+  .stat-card:nth-child(3) .stat-num{color:var(--green)}
+  .stat-card:nth-child(4) .stat-num{color:var(--blue)}
+  .stat-sub{font-size:0.72rem;color:var(--muted);margin-top:4px}
+
+  /* CONTENT */
+  .content-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;position:relative;z-index:1}
+  .left-col{display:flex;flex-direction:column;gap:20px}
+  .section-card{background:var(--wall);border:1px solid var(--card-border);position:relative;overflow:hidden;animation:fadeUp 0.5s 0.1s ease both}
+  .section-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--saffron),transparent);opacity:0.4}
+  .section-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,107,0,0.08)}
+  .section-title{font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:2px}
+  .section-title span{color:var(--saffron)}
+
+  /* TABLE */
+  .booking-table{width:100%;border-collapse:collapse}
+  .booking-table th{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:10px 20px;text-align:left;border-bottom:1px solid var(--card-border);background:rgba(255,255,255,0.01)}
+  .booking-table td{padding:12px 20px;font-size:0.82rem;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:middle}
+  .booking-table tr:last-child td{border-bottom:none}
+  .booking-table tr:hover td{background:rgba(255,107,0,0.03)}
+  .client-name{font-weight:500;color:var(--chalk)}
+  .event-date{color:var(--muted);font-size:0.78rem}
+  .status-badge{font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;display:inline-block;clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+  .status-pending{background:rgba(245,197,24,0.15);color:var(--turmeric)}
+  .status-confirmed{background:rgba(0,212,255,0.12);color:var(--blue)}
+  .status-completed{background:rgba(46,204,113,0.12);color:var(--green)}
+  .status-cancelled{background:rgba(192,57,43,0.12);color:#ff6b6b}
+  .empty-state{padding:40px 20px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .empty-icon{font-size:2rem;margin-bottom:10px;opacity:0.3;display:block}
+
+  /* PROFILE CARD */
+  .profile-card{background:var(--wall);border:1px solid var(--card-border);position:relative;overflow:hidden;animation:fadeUp 0.5s 0.2s ease both}
+  .profile-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--turmeric),transparent);opacity:0.5}
+  .profile-banner{height:80px;background:linear-gradient(135deg,rgba(255,107,0,0.2),rgba(192,57,43,0.15));position:relative}
+  .profile-banner::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(255,107,0,0.05) 8px,rgba(255,107,0,0.05) 9px)}
+  .profile-avatar-wrap{position:absolute;bottom:-28px;left:20px}
+  .profile-avatar{width:56px;height:56px;clip-path:polygon(12% 0%,100% 0%,88% 100%,0% 100%);background:linear-gradient(135deg,var(--saffron),var(--deep-red));display:flex;align-items:center;justify-content:center;font-size:1.6rem;border:2px solid var(--wall);overflow:hidden}
+  .profile-avatar img{width:100%;height:100%;object-fit:cover}
+  .profile-info{padding:36px 20px 20px}
+  .profile-name{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:2px;margin-bottom:2px}
+  .profile-skill{font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--saffron);margin-bottom:10px}
+  .profile-bio{font-size:0.8rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+  .profile-meta{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+  .meta-row{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--muted)}
+  .meta-val{color:var(--chalk)}
+  .rating-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.15);clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+  .rating-num{font-family:'Bebas Neue',cursive;font-size:1.6rem;color:var(--turmeric);letter-spacing:1px}
+  .rating-stars{color:var(--turmeric);font-size:0.85rem}
+  .rating-label{font-size:0.72rem;color:var(--muted)}
+  .reviews-list{padding:0 20px 16px}
+  .review-item{padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+  .review-item:last-child{border-bottom:none}
+  .review-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+  .reviewer-name{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700}
+  .review-stars{color:var(--turmeric);font-size:0.75rem}
+  .review-text{font-size:0.78rem;color:var(--muted);line-height:1.5;font-style:italic}
+  .review-date{font-size:0.68rem;color:var(--muted);opacity:0.6;margin-top:3px}
+  .spray-div{display:flex;align-items:center;gap:10px;padding:12px 20px}
+  .sd-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,107,0,0.3),transparent)}
+  .sd-sym{font-family:'Permanent Marker',cursive;font-size:0.7rem;color:var(--saffron);opacity:0.6}
+  .quick-actions{padding:0 20px 20px;display:flex;flex-direction:column;gap:8px}
+  .action-btn{display:flex;align-items:center;gap:10px;padding:10px 14px;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;border:1px solid var(--card-border);background:var(--input-bg);color:var(--chalk);clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+  .action-btn:hover{border-color:rgba(255,107,0,0.4);background:rgba(255,107,0,0.06);color:var(--saffron)}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+  @media(max-width:768px){.sidebar{display:none}.db-main{padding:20px 16px}.stats-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="db-wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <a href="{% url 'talent_dashboard' %}" class="logo-text">
+        <span class="logo-local">LOCAL</span><span class="logo-gems">GEMS</span>
+      </a>
+      <span class="logo-sub">// Talent Dashboard</span>
+    </div>
+
+    <div class="sidebar-profile">
+      <div class="sp-img">
+        {% if profile.talentimage %}
+          <img src="{{ profile.talentimage.url }}" alt="{{ profile.name }}">
+        {% else %}
+          🎭
+        {% endif %}
+      </div>
+      <div class="sp-info">
+        <div class="sp-name">{{ request.user.firstname }} {{ request.user.lastname }}</div>
+        <div class="sp-role">{{ profile.skill_type|default:"Talent" }}</div>
+      </div>
+      <div class="sp-dot"></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">// Main</div>
+      <a href="{% url 'talent_dashboard' %}" class="nav-item active">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+      <a href="{% url 'talent_edit_profile' %}" class="nav-item">
+        <span class="nav-icon">👤</span> My Profile
+      </a>
+      <div class="nav-label">// Bookings</div>
+      <a href="{% url 'talent_manage_bookings' %}" class="nav-item">
+        <span class="nav-icon">📅</span> Bookings
+        {% if pending_count > 0 %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+      </a>
+      <div class="nav-label">// Feedback</div>
+      <a href="#reviews" class="nav-item">
+        <span class="nav-icon">⭐</span> Reviews
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="{% url 'logout' %}" class="logout-btn"><span>🚪</span> Log Out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="db-main">
+
+    <div class="topbar">
+      <div class="page-title">
+        {{ request.user.firstname|upper }}<span>'S WALL</span>
+      </div>
+      <div class="topbar-right">
+        <div class="avail-pill">
+          <div class="avail-dot"></div>
+          {{ profile.availability|default:"Available" }}
+        </div>
+        <a href="{% url 'talent_edit_profile' %}" class="edit-btn">✏ Edit Profile</a>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-num">{{ total_bookings }}</div>
+        <div class="stat-sub">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-num">{{ pending_count }}</div>
+        <div class="stat-sub">Awaiting confirmation</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-num">{{ completed_count }}</div>
+        <div class="stat-sub">Successfully done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Rating</div>
+        <div class="stat-num">{{ avg_rating|floatformat:1 }}★</div>
+        <div class="stat-sub">{{ total_reviews }} review{{ total_reviews|pluralize }}</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <div class="left-col">
+
+        <div class="section-card" id="bookings">
+          <div class="section-head">
+            <div class="section-title">RECENT <span>BOOKINGS</span></div>
+          </div>
+          {% if bookings %}
+          <table class="booking-table">
+            <thead>
+              <tr>
+                <th>Client</th><th>Event Date</th><th>Status</th><th>Booked On</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for booking in bookings %}
+              <tr>
+                <td><span class="client-name">{{ booking.client.firstname }} {{ booking.client.lastname }}</span></td>
+                <td><span class="event-date">{{ booking.event_date|date:"d M Y" }}</span></td>
+                <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                <td><span class="event-date">{{ booking.created_at|date:"d M Y" }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="empty-state">
+            <span class="empty-icon">📅</span>
+            No bookings yet — your stage is open!
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="section-card" id="reviews">
+          <div class="section-head">
+            <div class="section-title">LATEST <span>REVIEWS</span></div>
+          </div>
+          {% if reviews %}
+          <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-item">
+              <div class="review-top">
+                <span class="reviewer-name">{{ review.reviewer.firstname }} {{ review.reviewer.lastname }}</span>
+                <span class="review-stars">{{ review.rating }}/5 ★</span>
+              </div>
+              {% if review.review_text %}
+              <div class="review-text">"{{ review.review_text }}"</div>
+              {% endif %}
+              <div class="review-date">{{ review.created_at|date:"d M Y" }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <span class="empty-icon">⭐</span>
+            No reviews yet — complete your first booking!
+          </div>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <div>
+        <div class="profile-card">
+          <div class="profile-banner">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar">
+                {% if profile.talentimage %}
+                  <img src="{{ profile.talentimage.url }}" alt="{{ profile.name }}">
+                {% else %}
+                  🎤
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name">{{ request.user.firstname }} {{ request.user.lastname }}</div>
+            <div class="profile-skill">{{ profile.skill_type|default:"Add your skill" }}</div>
+            <div class="profile-bio">{{ profile.bio|default:"Add a bio to tell clients about yourself." }}</div>
+            <div class="profile-meta">
+              <div class="meta-row">🧑 <span class="meta-val">{{ request.user.gender|capfirst }}</span></div>
+              <div class="meta-row">🎭 <span class="meta-val">{{ request.user.role|capfirst }}</span></div>
+              <div class="meta-row">📍 <span class="meta-val">{{ profile.location|default:"Location not set" }}</span></div>
+              <div class="meta-row">📅 <span class="meta-val">{{ profile.availability|default:"Availability not set" }}</span></div>
+              <div class="meta-row">✉️ <span class="meta-val">{{ request.user.email }}</span></div>
+            </div>
+            <div class="rating-row">
+              <div class="rating-num">{{ avg_rating|floatformat:1 }}</div>
+              <div>
+                <div class="rating-stars">★★★★★</div>
+                <div class="rating-label">{{ total_reviews }} review{{ total_reviews|pluralize }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="spray-div">
+            <div class="sd-line"></div>
+            <span class="sd-sym">// actions //</span>
+            <div class="sd-line"></div>
+          </div>
+          <div class="quick-actions">
+            <a href="{% url 'talent_edit_profile' %}" class="action-btn">✏️ Edit My Profile</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+{% endblock %}

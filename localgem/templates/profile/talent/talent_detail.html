@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+  :root{--saffron:#FF6B00;--turmeric:#F5C518;--deep-red:#C0392B;--ink:#080808;--concrete:#0F0F0F;--wall:#141414;--wall-light:#1C1C1C;--chalk:#F0EAD6;--muted:#777788;--green:#2ECC71;--blue:#00D4FF;--card-border:#2A2A2A;--input-bg:#1A1A1A}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--ink);color:var(--chalk);font-family:'DM Sans',sans-serif;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.008) 2px,rgba(255,255,255,0.008) 4px);pointer-events:none;z-index:0}
+
+  /* NAV */
+  .top-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 5%;background:rgba(8,8,8,0.95);backdrop-filter:blur(16px);border-bottom:2px solid var(--saffron)}
+  .nav-logo{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:3px;text-decoration:none}
+  .nav-logo-local{color:var(--chalk);text-shadow:2px 2px 0 var(--deep-red)}
+  .nav-logo-gems{color:var(--saffron)}
+  .nav-right{display:flex;align-items:center;gap:12px}
+  .back-btn{color:var(--muted);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s}
+  .back-btn:hover{color:var(--chalk)}
+
+  /* LAYOUT */
+  .detail-wrap{max-width:1100px;margin:0 auto;padding:40px 5%;display:grid;grid-template-columns:1fr 360px;gap:28px;position:relative;z-index:1}
+
+  /* LEFT */
+  .talent-card{background:var(--wall);border:1px solid var(--card-border);overflow:hidden;position:relative}
+  .talent-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--saffron),var(--turmeric),transparent)}
+  .talent-banner{height:220px;background:linear-gradient(135deg,rgba(255,107,0,0.2),rgba(192,57,43,0.15));position:relative;overflow:hidden}
+  .talent-banner::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(255,107,0,0.04) 8px,rgba(255,107,0,0.04) 9px)}
+  .talent-banner img{width:100%;height:100%;object-fit:cover}
+  .banner-emoji{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:5rem;opacity:0.5}
+  .verified-badge{position:absolute;top:14px;right:14px;background:rgba(46,204,113,0.9);color:white;font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%)}
+
+  .talent-body{padding:24px}
+  .talent-name{font-family:'Bebas Neue',cursive;font-size:2.2rem;letter-spacing:3px;margin-bottom:4px;text-shadow:3px 3px 0 rgba(0,0,0,0.5)}
+  .talent-skill{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--saffron);margin-bottom:16px}
+
+  .meta-row{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted);margin-bottom:8px}
+  .meta-val{color:var(--chalk)}
+
+  .rating-strip{display:flex;align-items:center;gap:10px;padding:12px 16px;margin:16px 0;background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.15);clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+  .r-num{font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--turmeric);letter-spacing:1px}
+  .r-stars{color:var(--turmeric);font-size:0.9rem}
+  .r-label{font-size:0.75rem;color:var(--muted)}
+
+  .section-label{font-family:'Permanent Marker',cursive;font-size:0.8rem;color:var(--saffron);margin:20px 0 10px;letter-spacing:1px}
+  .section-label::before{content:'// ';opacity:0.5}
+  .bio-text{font-size:0.88rem;color:var(--muted);line-height:1.7}
+  .exp-text{font-size:0.85rem;color:var(--muted);line-height:1.7}
+
+  /* Video section */
+  .video-wrap{margin:16px 0;background:var(--wall-light);border:1px solid var(--card-border);padding:16px;display:flex;align-items:center;gap:14px}
+  .video-icon{font-size:2rem;opacity:0.7}
+  .video-info{flex:1}
+  .video-label{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .video-link{color:var(--blue);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.5px;transition:opacity 0.2s}
+  .video-link:hover{opacity:0.7;text-decoration:underline}
+
+  /* Reviews */
+  .reviews-section{margin-top:24px}
+  .review-item{padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+  .review-item:last-child{border-bottom:none}
+  .review-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+  .reviewer-name{font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700}
+  .review-stars{color:var(--turmeric);font-size:0.78rem}
+  .review-text{font-size:0.8rem;color:var(--muted);line-height:1.5;font-style:italic}
+  .review-date{font-size:0.68rem;color:var(--muted);opacity:0.5;margin-top:3px}
+  .no-reviews{padding:20px 0;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:center}
+
+  /* RIGHT: Booking sidebar */
+  .book-sidebar{position:sticky;top:80px}
+  .book-card{background:var(--wall);border:1px solid var(--card-border);padding:24px;position:relative;overflow:hidden}
+  .book-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--saffron),transparent);opacity:0.6}
+  .book-title{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:2px;margin-bottom:4px}
+  .book-title span{color:var(--saffron)}
+  .book-sub{font-size:0.78rem;color:var(--muted);margin-bottom:20px;border-left:2px solid var(--saffron);padding-left:8px}
+
+  .book-btn{display:block;width:100%;padding:14px;text-align:center;background:linear-gradient(135deg,var(--saffron),var(--deep-red));color:white;text-decoration:none;font-family:'Bebas Neue',cursive;font-size:1.2rem;letter-spacing:3px;box-shadow:4px 4px 0 rgba(192,57,43,0.4),0 8px 24px rgba(255,107,0,0.25);transition:transform 0.15s,box-shadow 0.15s;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);position:relative;overflow:hidden}
+  .book-btn::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,0.04) 4px,rgba(255,255,255,0.04) 8px)}
+  .book-btn:hover{transform:translateY(-2px);box-shadow:6px 6px 0 rgba(192,57,43,0.4),0 12px 32px rgba(255,107,0,0.35)}
+  .book-btn.disabled{background:var(--card-border);color:var(--muted);box-shadow:none;cursor:not-allowed;transform:none}
+
+  .info-row{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--muted);margin-bottom:10px}
+  .info-row:last-child{margin-bottom:0}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:900px){.detail-wrap{grid-template-columns:1fr}.book-sidebar{position:static}}
+</style>
+
+<!-- NAV -->
+<nav class="top-nav">
+  <a href="{% url 'home' %}" class="nav-logo">
+    <span class="nav-logo-local">LOCAL</span><span class="nav-logo-gems">GEMS</span>
+  </a>
+  <div class="nav-right">
+    <a href="{% url 'home' %}" class="back-btn">← Back to Talents</a>
+    {% if request.user.role == 'client' %}
+      <a href="{% url 'client_dashboard' %}" class="back-btn">My Bookings</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="detail-wrap">
+
+  <!-- LEFT: Talent Info -->
+  <div>
+    <div class="talent-card" style="animation:fadeUp 0.5s ease both">
+      <div class="talent-banner">
+        {% if talent.talentimage %}
+          <img src="{{ talent.talentimage.url }}" alt="{{ talent.name }}">
+        {% else %}
+          <div class="banner-emoji">🎭</div>
+        {% endif %}
+        {% if talent.is_verified %}
+          <div class="verified-badge">✓ Verified Talent</div>
+        {% endif %}
+      </div>
+
+      <div class="talent-body">
+        <div class="talent-name">{{ talent.name }}</div>
+        <div class="talent-skill">{{ talent.skill_type|default:"Talent" }}</div>
+
+        <div class="meta-row">📍 <span class="meta-val">{{ talent.location|default:"Location not set" }}</span></div>
+        <div class="meta-row">📅 <span class="meta-val">{{ talent.availability|default:"Availability not set" }}</span></div>
+
+        <div class="rating-strip">
+          <div class="r-num">{{ talent.rating|floatformat:1 }}</div>
+          <div>
+            <div class="r-stars">★★★★★</div>
+            <div class="r-label">{{ reviews.count }} review{{ reviews.count|pluralize }}</div>
+          </div>
+        </div>
+
+        {% if talent.bio %}
+          <div class="section-label">About</div>
+          <p class="bio-text">{{ talent.bio }}</p>
+        {% endif %}
+
+        {% if talent.experience %}
+          <div class="section-label">Experience</div>
+          <p class="exp-text">{{ talent.experience }}</p>
+        {% endif %}
+
+        {% if talent.proof_video %}
+          <div class="section-label">Proof Video</div>
+          <div class="video-wrap">
+            <div class="video-icon">🎬</div>
+            <div class="video-info">
+              <div class="video-label">Talent Proof Video</div>
+              <a href="{{ talent.proof_video.url }}" class="video-link" target="_blank">▶ Watch Proof Video</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="reviews-section" style="animation:fadeUp 0.5s 0.15s ease both">
+      <div class="talent-card" style="padding:20px">
+        <div class="talent-skill" style="margin-bottom:14px">// Reviews & Ratings</div>
+        {% if reviews %}
+          {% for review in reviews %}
+          <div class="review-item">
+            <div class="review-top">
+              <span class="reviewer-name">{{ review.reviewer.firstname }} {{ review.reviewer.lastname }}</span>
+              <span class="review-stars">{{ review.rating }}/5 ★</span>
+            </div>
+            {% if review.review_text %}
+              <div class="review-text">"{{ review.review_text }}"</div>
+            {% endif %}
+            <div class="review-date">{{ review.created_at|date:"d M Y" }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="no-reviews">No reviews yet — be the first to book!</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Book Sidebar -->
+  <div class="book-sidebar" style="animation:fadeUp 0.5s 0.1s ease both">
+    <div class="book-card">
+      <div class="book-title">BOOK <span>{{ talent.name }}</span></div>
+      <p class="book-sub">Send a booking request — confirm the details and the talent will respond.</p>
+
+      <div class="info-row">🎭 {{ talent.skill_type|default:"Talent" }}</div>
+      <div class="info-row">📍 {{ talent.location|default:"Location not set" }}</div>
+      <div class="info-row">📅 {{ talent.availability|default:"Availability not set" }}</div>
+      <div class="info-row" style="margin-bottom:20px">⭐ {{ talent.rating|floatformat:1 }} rated</div>
+
+      {% if request.user.role == 'client' %}
+        {% if talent.is_booked %}
+          <div class="book-btn disabled">Currently Booked</div>
+        {% else %}
+          <a href="{% url 'book_talent' talent.id %}" class="book-btn">✦ Book Now</a>
+        {% endif %}
+      {% elif request.user.role == 'talent' %}
+        <div class="book-btn disabled">You are a Talent</div>
+      {% elif request.user.role == 'admin' %}
+        <div class="book-btn disabled">Admin View</div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
